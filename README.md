@@ -21,3 +21,4 @@ Render 같은 Node.js 호스팅 서비스에 이 폴더 안의 파일을 올려�
 - `engine.js`: 게임 규칙 (직업, 카드, 승패, 컴퓨터 플레이어)
 - `server.js`: 방, 접속, 채팅
 - `client.html`: 화면
+- `guide.html`: 게임 방법 (주소 뒤에 `/guide`)

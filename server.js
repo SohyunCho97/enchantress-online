@@ -2,7 +2,7 @@
 /* 인챈트리스 마피아 온라인 서버. 추가 설치 없이 Node.js 18 이상에서 실행된다. */
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
 const createGame=require('./engine');
-const PORT=process.env.PORT||3000,PAGE=fs.readFileSync(path.join(__dirname,'client.html'));
+const PORT=process.env.PORT||3000,PAGE=fs.readFileSync(path.join(__dirname,'client.html')),GUIDE=fs.readFileSync(path.join(__dirname,'guide.html'));
 const rooms=new Map(),L='ABCDEFGHJKMNPQRSTUVWXYZ';
 const unesc=s=>s.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c)).replace(/<[^>]*>/g,'');
 const send=(res,ev,d)=>res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`);
@@ -31,6 +31,7 @@ chat:(r,i,b)=>{const s=r.seats[i],t=String(b.text||'').trim().slice(0,120),m=r.g
 const json=(res,o,c=200)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
  if(req.method==='GET'&&u.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return res.end(PAGE)}
+ if(req.method==='GET'&&u.pathname==='/guide'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return res.end(GUIDE)}
  if(req.method==='GET'&&u.pathname==='/events'){const r=rooms.get(u.searchParams.get('room')),s=r?.seats.find(x=>x.token===u.searchParams.get('token'));
   res.writeHead(200,{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-cache, no-transform','x-accel-buffering':'no'});
   if(!s){send(res,'gone',{});return res.end()}
