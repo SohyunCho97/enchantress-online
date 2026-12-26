@@ -3,6 +3,7 @@
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
 const createGame=require('./engine');
 const PORT=process.env.PORT||3000,PAGE=fs.readFileSync(path.join(__dirname,'client.html')),GUIDE=fs.readFileSync(path.join(__dirname,'guide.html'));
+const PICS={'/og.png':fs.readFileSync(path.join(__dirname,'og.png')),'/icon.png':fs.readFileSync(path.join(__dirname,'icon.png'))};
 const rooms=new Map(),L='ABCDEFGHJKMNPQRSTUVWXYZ';
 const unesc=s=>s.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c)).replace(/<[^>]*>/g,'');
 const send=(res,ev,d)=>res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`);
@@ -41,6 +42,9 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
   req.on('end',()=>{try{const b=JSON.parse(t);if(!b||typeof b!=='object')throw 0;if(Object.hasOwn(API,b.a))return json(res,API[b.a](b));
    const r=rooms.get(b.room),i=r?r.seats.findIndex(s=>s.token===b.token):-1;if(i<0)return json(res,{error:'방을 찾을 수 없어요.'});if(!Object.hasOwn(ACT,b.a))return json(res,{error:'알 수 없는 요청이에요.'},400);
    ACT[b.a](r,i,b,i===host(r));if(b.a!=='chat')push(r);json(res,{ok:1})}catch(e){if(e instanceof Error&&!(e instanceof SyntaxError))console.error(e);json(res,{error:'요청을 처리하지 못했어요.'},400)}});return}
+ if(req.method==='GET'&&Object.hasOwn(PICS,u.pathname)){res.writeHead(200,{'content-type':'image/png','cache-control':'public, max-age=86400'});return res.end(PICS[u.pathname])}
+ /* 고치기 전에 진행 중인 게임이 있는지 확인하는 주소. 숫자만 알려준다. */
+ if(req.method==='GET'&&u.pathname==='/status')return json(res,{playing:[...rooms.values()].filter(r=>r.game&&!r.game.over()&&r.seats.some(on)).length});
  if(req.method==='GET'&&u.pathname==='/ping'){res.writeHead(204);return res.end()}
  res.writeHead(404);res.end()});
 /* 시간이 다 되면 저절로 다음으로 넘어간다. 모두 나간 방은 멈춰 둔다. */
