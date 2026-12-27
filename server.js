@@ -50,7 +50,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
    ACT[b.a](r,i,b,i===host(r));if(b.a!=='chat')push(r);json(res,{ok:1})}catch(e){if(e instanceof Error&&!(e instanceof SyntaxError))console.error(e);no({error:'요청을 처리하지 못했어요.'},400)}});return}
  if(req.method==='GET'&&Object.hasOwn(PICS,u.pathname)){res.writeHead(200,{'content-type':'image/png','cache-control':'public, max-age=86400'});return res.end(PICS[u.pathname])}
  /* 고치기 전에 진행 중인 게임이 있는지 확인하는 주소. 숫자만 알려준다. */
- if(req.method==='GET'&&u.pathname==='/status')return json(res,{playing:[...rooms.values()].filter(r=>r.game&&!r.game.over()&&r.seats.some(on)).length});
+ if(req.method==='GET'&&u.pathname==='/status')return json(res,{playing:[...rooms.values()].filter(r=>r.game&&!r.game.over()&&r.seats.some(on)).length,open:[...rooms.values()].filter(r=>r.seats.some(on)).length});
  if(req.method==='GET'&&u.pathname==='/ping'){res.writeHead(204);return res.end()}
  res.writeHead(404);res.end()});
 /* 시간이 다 되면 저절로 다음으로 넘어간다. 모두 나간 방은 멈춰 둔다. */
