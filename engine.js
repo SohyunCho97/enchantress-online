@@ -8,7 +8,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ROLE={
 ench:[_('인챈트리스'),'악',_('주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.')],
-mirror:[_('거울 귀신'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
+mirror:[_('거울지기'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
 puppet:[_('인형술사'),'악',_('밤마다 한 명을 골라 다음 날 투표를 대신 정해요.')],
 exo:[_('퇴마사'),'선',_('밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.')],
 grave:[_('묘지기'),'선',_('죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.')],
@@ -89,7 +89,7 @@ const cards=()=>[0,1,2].filter(c=>!S.used.includes(c)&&(c!==1||S.last!=null));
 function steps(i){const p=P(i),o=[],a=k=>o.push({k,who:i});
  if(S.next==='dawn'){
   if(S.day===1)a('role');if(p.got.length)a('got');if(p.spell&&!p.conv)pop(p,'sent');const z=o.length;
-  if(p.r==='heir'&&S.day===1)a('heir');if(p.evil&&!(S.n<7&&S.day===1))a('attack');
+  if(p.r==='heir'&&S.day===1)a('heir');if(p.evil&&S.day>1)a('attack');
   if(S.day>1){if(p.r==='puppet'){a('pupWho');a('pupTo')}if(p.r==='exo'&&p.rest!==S.day)a('exo');if(p.r==='post'&&S.out.length)a('mail');if(p.r==='gamb'&&!p.conv)a('pred');
    if(p.r==='grave'&&S.used.length<3&&ids(x=>!x.alive).length&&cards().length)a('graveWho');for(let k=0;k<p.lens;k++)a('lens')}
   if(o.length===z)a('dummy')}
