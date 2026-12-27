@@ -128,7 +128,7 @@ const idle=v=>`<h2>${v.night?_('밤이 깊었어요'):_('다른 사람을 기다
 function render(v){V=v;if(v.hist)store.set('enchHist',JSON.stringify(v.hist));$('quit').hidden=!v.me||v.pub?.k==='over';if($('quit').hidden&&$('qd').open)$('qd').close();if(v.lang&&v.lang!==lang)setLang(v.lang);$('top').hidden=false;$('t1').textContent=`${_('방 {0}',v.room)}`;$('t2').textContent=!v.me?'':v.night?_('{0}일째 밤',v.day):_('{0}일째',v.day);
  document.body.className=v.me&&!v.night?'day':'';
  const s=v.pub||v.step,k=JSON.stringify(v.me?[s?.k,s?.id,v.host,s?.o,s?.q,s?.bell,s?.rang,s?.bellOpen,!!s?.accuse,v.night]:[v.seats,v.n,v.host,v.talk]);
- if(k!==shown){shown=k;clearInterval(timer);sel=null;cur=[];
+ if(k!==shown){shown=k;if(document.activeElement!==$('ci'))scrollTo(0,0);clearInterval(timer);sel=null;cur=[];
   app.innerHTML=!v.me?lobby(v):v.pub?PUB[v.pub.k](v.pub,v):v.step?(STEP[v.step.k]||pick)(v.step,v.me):idle(v);
   if(s?.k==='draw')pad()}
  if($('left'))$('left').textContent=v.wait?`${_('{0}명이 아직 고르고 있어요.',v.wait)}`:'';
