@@ -54,7 +54,7 @@ function won(){const e=ids(p=>p.alive&&p.evil).length,o=alive().length-e;return 
 const pub=(t,lines,x)=>S.q.push({k:'pub',t,lines,...x});
 const B={
 night(){S.day++;S.atk=null;S.pup=null;S.pred={};S.turns=alive();S.next='dawn'},
-dawn(){const t=S.atk,L=[];if(t!=null&&P(t).alive&&!P(t).shield){kill(t);L.push(_('{0}님이 밤에 죽었어요.',N(t)))}else if(S.day===1)L.push(_('서늘한 공기가 마을을 둘러쌉니다.'),_('소름 끼치는 소리들이 스산하게 들려옵니다…'));
+dawn(){const t=S.atk,L=[];if(t!=null&&P(t).alive&&!P(t).shield){kill(t);L.push(_('{0}님이 밤에 죽었어요.',N(t)))}else if(S.day===1)L.push(_('서늘한 공기가 마을을 둘러쌉니다.'),_('소름 끼치는 소리들이 스산하게 들려옵니다…'),_('어디선가 인챈트리스의 저주 주문 소리가 들려옵니다…'));
  else L.push(...any([[_('누군가 문고리를 돌리는 소리가 들렸습니다.'),_('하지만 아침이 되자, 모두 무사히 눈을 떴습니다.')],[_('창밖으로 검은 그림자가 스쳐 지나갔습니다.'),_('다행히 아무도 목숨을 잃지 않았습니다.')],[_('밤새 까마귀 떼가 지붕 위를 맴돌았습니다.'),_('이상하게도, 사라진 사람은 없습니다.')]]));
  const e=S.P.some(p=>p.alive&&p.r==='ench');
  S.P.forEach(p=>{if(p.spell&&p.alive&&!p.evil&&e){if(!p.conv)pop(p,'hexed');p.conv=true;p.news.push(_('주문에 걸렸어요. 이제 악이 이겨야 당신도 이겨요. 원래 능력은 그대로예요.'))}p.spell=false;p.shield=false;p.lens=0;p.got=[]});
