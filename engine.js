@@ -1,7 +1,7 @@
 'use strict';
 /* 게임 규칙. 화면과 통신을 모르며, 모든 판정은 서버에서만 한다. */
 const{tr}=require('./lang');
-module.exports=function createGame(names,total,onSay=()=>{},talkSec=180,lang='ko'){
+module.exports=function createGame(names,total,onSay=()=>{},talkSec=180,lang='ko',hist=[]){
 const _=(k,...a)=>tr(lang,k,...a);
 const R=n=>Math.floor(Math.random()*n),any=a=>a[R(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -35,11 +35,13 @@ const gen=()=>{for(;;){const p=[R(9)];while(p.length<4){const o=[...Array(9).key
 const key=p=>p.slice(1).map((d,i)=>[p[i],d].sort().join('')).sort().join('|'),same=(a,b)=>key(a)===key(b);
 const wrong=i=>!same(S.drawn[i],S.pat[i]);
 
+/* 직업 나누기. hist[i]=[지난 직업,연속 횟수]. 같은 직업이 이어질 확률을 낮추고, 인챈트리스는 세 번 연속 나오지 않는다. */
+function deal(n){let d;for(let k=0;k<500;k++){d=shuf(SET[n]);if(hist.every((x,i)=>{if(!x||d[i]!==x[0])return true;return Math.random()<(x[0]==='ench'?(x[1]>1?0:.2):.4)}))break}return d}
 /* 게임 규칙 */
 function newGame(){
  const {n,h,names}=S,a=AB[n],ab=shuf(['lens','shield','mega','gag'].flatMap((c,i)=>Array(a[i]).fill(c)));
  S={n,h,names,qs:Array.from({length:n},()=>[]),said:{},day:0,used:[],bell:false,ok:null,last:null,heat:Array(n).fill(0),q:[],turns:[],next:'',
- P:shuf(SET[n]).map((r,i)=>({name:i<h?(names[i]):_('컴퓨터 {0}',i+1),r,evil:ROLE[r][1]==='악',conv:false,alive:true,bot:i>=h,hand:[ab[i],...Array(hand(n)-1).fill('letter')],news:[],got:[],ans:{},susp:Array.from({length:n},()=>Math.random()*.4),mega:0,gag:false,shield:false,lens:0,spell:false,hits:0,rest:0,inh:false,pick:null}))};
+ P:deal(n).map((r,i)=>({name:i<h?(names[i]):_('컴퓨터 {0}',i+1),r,evil:ROLE[r][1]==='악',conv:false,alive:true,bot:i>=h,hand:[ab[i],...Array(hand(n)-1).fill('letter')],news:[],got:[],ans:{},susp:Array.from({length:n},()=>Math.random()*.4),mega:0,gag:false,shield:false,lens:0,spell:false,hits:0,rest:0,inh:false,pick:null}))};
  const e=S.P.find(p=>p.r==='ench');e.hand[1]='spell';
  S.say=(i,m)=>onSay(i,m,S.P[i].name);begin('night');adv()}
 function release(){S.P.forEach(p=>{if(p.conv){p.conv=false;p.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'))}p.spell=false})}

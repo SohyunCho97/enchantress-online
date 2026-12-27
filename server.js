@@ -14,7 +14,7 @@ const send=(res,ev,d)=>res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`)
 const on=s=>s.conns.size>0;
 const host=r=>Math.max(0,r.seats.findIndex(on));
 function push(r){r.at=Date.now();const h=host(r);r.seats.forEach((s,i)=>{if(!on(s))return;
- const v={room:r.code,lang:r.lang,host:i===h,...(r.game?r.game.view(i,r.seats.map(on)):{you:i,n:r.n,talk:r.talk,seats:r.seats.map((x,j)=>({name:x.name,on:on(x),host:j===h}))})};s.conns.forEach(c=>send(c,'state',v))})}
+ const v={room:r.code,lang:r.lang,host:i===h,...(r.game?{hist:s.hist,...r.game.view(i,r.seats.map(on))}:{you:i,n:r.n,talk:r.talk,seats:r.seats.map((x,j)=>({name:x.name,on:on(x),host:j===h}))})};s.conns.forEach(c=>send(c,'state',v))})}
 function chat(r,c){r.log.push(c);if(r.log.length>200)r.log.shift();r.seats.forEach((s,i)=>{if(sees(r,i,c))s.conns.forEach(x=>send(x,'chat',c))})}
 const sees=(r,i,c)=>!c.dead||!r.game||r.game.canChat(i)==='dead'||!!r.game.over();
 function drop(r,s){s.conns.forEach(c=>{send(c,'gone',{});c.end()});r.seats=r.seats.filter(x=>x!==s);r.n=Math.max(5,r.seats.length,r.n);if(!r.seats.length)rooms.delete(r.code)}
@@ -23,12 +23,13 @@ create(b){if(rooms.size>=500)return{error:'지금은 방이 너무 많아요.'};
  rooms.set(code,{code,seats:[],n:5,talk:180,lang:b.lang==='en'?'en':'ko',game:null,log:[],at:Date.now()});return API.join({...b,room:code})},
 join(b){const r=rooms.get(b.room),name=String(b.name||'').trim().slice(0,12);if(!r)return{error:'그런 방이 없어요. 코드를 확인해 주세요.'};if(!name)return{error:'이름을 적어주세요.'};
  if(r.game)return{error:'이미 게임이 시작된 방이에요.'};if(r.seats.length>=10)return{error:'방이 가득 찼어요.'};if(r.seats.some(s=>s.name===name))return{error:'같은 이름이 있어요. 다른 이름을 써주세요.'};
- const token=crypto.randomBytes(16).toString('hex');r.seats.push({name,token,conns:new Set(),t:Date.now()});r.n=Math.max(r.n,r.seats.length);push(r);return{room:r.code,token}}};
+ const token=crypto.randomBytes(16).toString('hex');r.seats.push({name,token,hist:Array.isArray(b.hist)&&typeof b.hist[0]==='string'&&Number.isInteger(b.hist[1])?b.hist.slice(0,2):null,conns:new Set(),t:Date.now()});r.n=Math.max(r.n,r.seats.length);push(r);return{room:r.code,token}}};
 const ACT={
 n:(r,i,b,h)=>{if(h&&!r.game&&Number.isInteger(b.n))r.n=Math.min(10,Math.max(5,r.seats.length,b.n))},
 talk:(r,i,b,h)=>{if(h&&!r.game&&[60,120,180,240,300].includes(b.v))r.talk=b.v},
 start:(r,i,b,h)=>{if(!h||r.game)return;const names=r.seats.map(s=>s.name);r.log=[];r.seats.forEach(s=>s.conns.forEach(c=>send(c,'log',[])));
- r.game=createGame(names,r.n,(j,m,name)=>chat(r,{name,text:unesc(m)}),r.talk,r.lang)},
+ r.game=createGame(names,r.n,(j,m,name)=>chat(r,{name,text:unesc(m)}),r.talk,r.lang,r.seats.map(s=>s.hist));
+ r.seats.forEach((s,j)=>{const k=r.game._S().P[j].r;s.hist=[k,s.hist?.[0]===k?s.hist[1]+1:1]})},
 again:(r)=>{if(r.game?.over()){r.game=null;r.seats.filter(s=>s.left).forEach(s=>drop(r,s))}},
 leave:(r,i)=>{if(r.game){r.seats[i].left=true;r.seats[i].conns.forEach(c=>c.end());r.seats[i].conns.clear()}else drop(r,r.seats[i])},
 act:(r,i,b)=>r.game?.act(i,b.id,b.v),ready:(r,i,b)=>r.game?.ready(i,b.id,r.seats.map(on)),ring:(r,i)=>r.game?.ring(i),accuse:(r,i,b)=>r.game?.accuse(i,b.v),
