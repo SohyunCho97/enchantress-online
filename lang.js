@@ -6,7 +6,7 @@ const EN={
 '악':'Evil','선':'Good','중립':'Neutral','악 진영의 승리':'Evil wins','선 진영의 승리':'Good wins','도박꾼의 승리':'The Gambler wins',
 '인챈트리스':'Enchantress','거울 귀신':'Mirror Ghost','인형술사':'Puppeteer','퇴마사':'Exorcist','묘지기':'Gravekeeper','종지기':'Bell Ringer','우체부':'Mail Carrier','쌍둥이':'Twin','도박꾼':'Gambler','상속자':'Heir',
 '주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.':'Mail your Hex Card and whoever gets it turns Evil the next morning. Once per game.',
-'돋보기로 확인해도 선으로 보여요.':'You show up as Good, even under a Magnifier.',
+'돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.':'You’re Good, but a Magnifier shows you as Evil. Talk your way out of it.',
 '밤마다 한 명을 골라 다음 날 투표를 대신 정해요.':'Each night, pick someone and decide their vote for the next day.',
 '밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.':'At night, block or break the hex on one player. Guess wrong and you sit out the next night.',
 '죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.':'Ask the dead a question. You have 3 question cards, and each one works once.',

@@ -8,7 +8,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ROLE={
 ench:[_('인챈트리스'),'악',_('주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.')],
-mirror:[_('거울 귀신'),'악',_('돋보기로 확인해도 선으로 보여요.')],
+mirror:[_('거울 귀신'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
 puppet:[_('인형술사'),'악',_('밤마다 한 명을 골라 다음 날 투표를 대신 정해요.')],
 exo:[_('퇴마사'),'선',_('밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.')],
 grave:[_('묘지기'),'선',_('죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.')],
@@ -113,7 +113,7 @@ pred:{q:_('내일 누가 처형될까요?'),o:pl(),do:(s,v)=>{S.pred[s.who]=v},b
 graveWho:{q:_('누구에게 물어볼까요?'),o:()=>[...ids(p=>!p.alive).map(i=>[i,N(i)]),[-1,_('오늘은 묻지 않기')]],do:(s,v)=>{if(v>=0)S.qs[s.who].unshift({k:'graveCard',who:s.who,d:v})},bot:s=>any(K.graveWho.o(s))[0]},
 graveCard:{q:s=>_('{0}님에게 무엇을 물을까요?',N(s.d)),wide:1,o:()=>cards().map(c=>[c,ASK[c]]),do:(s,v)=>{S.used.push(v);const q={k:'ans',who:s.d,c:v,by:s.who};if(P(s.d).bot)return reply(q,K.ans.bot(q));S.qs[s.d].push(q);S.qs[s.who].unshift({k:'wait',who:s.who})},bot:s=>any(K.graveCard.o(s))[0]},
 mail:{q:_('누가 보낸 카드를 볼까요?'),o:pl(),do:(s,v)=>{const m=S.out.find(o=>o.from===v),p=P(s.who);if(!m)return _('{0}님은 오늘 카드를 보내지 않았어요.',N(v));if(m.c==='spell'){p.susp[v]=4;p.claim={j:v,s:'악',m:1}}return _('{0}님은 {1}님에게 <b>{2}</b>{3} 보냈어요.',N(v),N(m.to),CARD[m.c][0],m.c==='gag'?'을':'를')},bot:s=>trust(s,1)},
-lens:{q:_('돋보기로 누구를 볼까요?'),o:pl(),do:(s,v)=>{const t=P(v),r=t.r==='mirror'&&!t.conv?'선':side(t),p=P(s.who);p.susp[v]=r==='악'?4:r==='선'?-2:p.susp[v];p.claim={j:v,s:r};return _('{0}님의 진영은 <b class="{1}">{2}</b>이에요.',N(v),r,_(r))},bot:s=>trust(s,1)},
+lens:{q:_('돋보기로 누구를 볼까요?'),o:pl(),do:(s,v)=>{const t=P(v),r=t.r==='mirror'?'악':side(t),p=P(s.who);p.susp[v]=r==='악'?4:r==='선'?-2:p.susp[v];p.claim={j:v,s:r};return _('{0}님의 진영은 <b class="{1}">{2}</b>이에요.',N(v),r,_(r))},bot:s=>trust(s,1)},
 dummy:{q:_('지금 누가 가장 수상한가요?'),note:_('게임에는 영향이 없어요. 능력을 쓰는 사람이 티 나지 않게 모두 한 번씩 골라요.'),o:pl(),do:()=>{},bot:()=>0},
 ans:{q:s=>ASK[s.c],note:_('묘지기가 당신에게 물었어요. 거짓말해도 돼요.'),wide:1,o:()=>ANS.map((x,i)=>[i,x]),do:(s,v)=>{const q=S.qs[s.by];if(q[0]?.k==='wait')q.shift();tell(s.by,reply(s,v))},bot:s=>s.c===0?(R(6)?1:0):R(3)},
 vote:{q:_('누구를 처형할까요?'),o:s=>[...pl()(s),[-1,_('기권')]],do:(s,v)=>{S.votes[s.who]=v},bot:s=>{const p=P(s.who);if(Math.random()<.08)return -1;return max(pl(x=>!(p.evil&&x.evil))(s).map(x=>x[0]),j=>(bad(p)?0:p.susp[j])+S.heat[j]*.6+Math.random()*.4)??-1}},
