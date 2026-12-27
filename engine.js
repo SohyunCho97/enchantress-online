@@ -8,7 +8,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ROLE={
 ench:[_('인챈트리스'),'악',_('주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.')],
-mirror:[_('거울지기'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
+mirror:[_('리플렉션'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
 puppet:[_('인형술사'),'악',_('밤마다 한 명을 골라 다음 날 투표를 대신 정해요.')],
 exo:[_('퇴마사'),'선',_('밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.')],
 grave:[_('묘지기'),'선',_('죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.')],
@@ -48,7 +48,7 @@ function newGame(){
 function pop(p,k){p.pop={id:Math.random().toString(36).slice(2),k}}
 function release(){S.P.forEach(p=>{if(p.conv){p.conv=false;if(p.alive)pop(p,'free');p.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'))}p.spell=false})}
 function kill(i){const d=P(i);d.alive=false;d.pop=null;d.hand=[];if(d.r==='ench')release();
- S.P.forEach(p=>{if(p.alive&&p.r==='heir'&&p.pick===i){p.r=d.r;p.evil=d.evil;p.inh=true;if(p.evil)p.conv=false;p.news.push(_('{0}의 직업을 물려받았어요. 이제 {1}예요.',N(i),ROLE[p.r][0]));if(p.evil)S.P.forEach(x=>{if(x!==p&&x.alive&&x.evil)x.news.push(_('{0}도 이제 악이에요.',esc(p.name)))})}})}
+ S.P.forEach(p=>{if(p.alive&&p.r==='heir'&&p.pick===i){p.r=d.r;p.evil=d.evil;p.inh=true;if(p.evil)p.conv=false;p.news.push(_('{0}의 직업을 물려받았어요. 새 직업은 {1}!',N(i),ROLE[p.r][0]));if(p.evil)S.P.forEach(x=>{if(x!==p&&x.alive&&x.evil)x.news.push(_('{0}도 이제 악이에요.',esc(p.name)))})}})}
 function over(w,solo){S.next='';S.turns=[];S.q=[{k:'over',w,win:ids((p,i)=>solo!=null?i===solo:side(p)===w||(p.r==='gamb'&&!p.conv&&S.n<7&&p.alive&&p.hits>0)||(p.r==='heir'&&!p.conv&&p.alive))}];return true}
 function won(){const e=ids(p=>p.alive&&p.evil).length,o=alive().length-e;return !e?over('선'):e>=o?over('악'):false}
 const pub=(t,lines,x)=>S.q.push({k:'pub',t,lines,...x});

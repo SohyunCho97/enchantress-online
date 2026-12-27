@@ -4,7 +4,7 @@ const s=(n,w)=>`${n} ${w}${+n===1?'':'s'}`;
 const EN={
 /* 진영, 직업, 카드 */
 '악':'Evil','선':'Good','중립':'Neutral','악 진영의 승리':'Evil wins','선 진영의 승리':'Good wins','도박꾼의 승리':'The Gambler wins',
-'인챈트리스':'Enchantress','거울지기':'Mirrorkeeper','인형술사':'Puppeteer','퇴마사':'Exorcist','묘지기':'Gravekeeper','종지기':'Bell Ringer','우체부':'Mail Carrier','쌍둥이':'Twin','도박꾼':'Gambler','상속자':'Heir',
+'인챈트리스':'Enchantress','리플렉션':'Reflection','인형술사':'Puppeteer','퇴마사':'Exorcist','묘지기':'Gravekeeper','종지기':'Bell Ringer','우체부':'Mail Carrier','쌍둥이':'Twin','도박꾼':'Gambler','상속자':'Heir',
 '주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.':'Mail your Hex Card and whoever gets it turns Evil the next morning. Once per game.',
 '돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.':'You’re Good, but a Magnifier shows you as Evil. Talk your way out of it.',
 '밤마다 한 명을 골라 다음 날 투표를 대신 정해요.':'Each night, pick someone and decide their vote for the next day.',
@@ -18,7 +18,7 @@ const EN={
 '일반 편지':'Blank Letter','아무 효과가 없어요.':'Does nothing.','돋보기':'Magnifier','받은 날 밤, 한 명의 진영을 확인해요.':'Tonight, check which side one player is on.','방패':'Shield','받은 날 밤, 공격을 막아요.':'Protects you from tonight’s attack.','확성기':'Megaphone','다음 날 투표가 1표 늘어나요.':'Your vote counts for one more tomorrow.','재갈':'Gag','다음 날 말할 수 없어요. 투표는 할 수 있어요.':'You can’t talk tomorrow. You can still vote.','주문카드':'Hex Card','막지 못하면 다음 날 아침부터 악의 편이 돼요.':'Unless it’s blocked, you turn Evil in the morning.',
 '당신을 죽인 사람이 누군지 아나요?':'Do you know who killed you?','어제 처형은 옳았다고 생각하나요?':'Was the last execution the right call?','살아 있을 때 숨긴 것이 있나요?':'Were you hiding something when you were alive?','예':'Yes','아니오':'No','모르겠다':'Not sure','컴퓨터 {0}':'Bot {0}',
 /* 진행 */
-'주문이 풀렸어요. 원래 진영으로 돌아왔어요.':'The hex is broken. You’re back on your original side.','{0}의 직업을 물려받았어요. 이제 {1}예요.':'You inherited {0}’s role. You are now the {1}.','{0}도 이제 악이에요.':'{0} is Evil now, too.',
+'주문이 풀렸어요. 원래 진영으로 돌아왔어요.':'The hex is broken. You’re back on your original side.','{0}의 직업을 물려받았어요. 새 직업은 {1}!':'You inherited {0}’s role. You are now the {1}.','{0}도 이제 악이에요.':'{0} is Evil now, too.',
 '{0}님이 밤에 죽었어요.':'{0} died in the night.','밤사이 아무도 죽지 않았어요.':'Nobody died last night.','주문에 걸렸어요. 이제 악이 이겨야 당신도 이겨요. 원래 능력은 그대로예요.':'You’ve been HEXED. Now you win only if Evil wins. You keep your ability.','{0}일째 아침':'Morning of Day {0}',
 '주문 방어진':'The Ward','오늘은 처형이 없어요. 다 함께 주문을 막을 방어진을 그려요.':'No execution today. Draw a ward together to keep the hex out.','각자 문양을 5초 동안 외운 뒤 그대로 그리세요.':'Memorize your symbol for 5 seconds, then draw it from memory.',
 '우체부로서 봤어요. {0}님이 주문카드를 보냈어요.':'I’m the Mail Carrier. {0} mailed the Hex Card!','돋보기로 봤는데 {0}님은 {1}이에요.':'I used a Magnifier. {0} is {1}.','저는 {0}님이 의심돼요.':'I think it’s {0}.',
