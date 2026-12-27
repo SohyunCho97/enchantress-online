@@ -29,8 +29,8 @@ n:(r,i,b,h)=>{if(h&&!r.game&&Number.isInteger(b.n))r.n=Math.min(10,Math.max(5,r.
 talk:(r,i,b,h)=>{if(h&&!r.game&&[60,120,180,240,300].includes(b.v))r.talk=b.v},
 start:(r,i,b,h)=>{if(!h||r.game)return;const names=r.seats.map(s=>s.name);r.log=[];r.seats.forEach(s=>s.conns.forEach(c=>send(c,'log',[])));
  r.game=createGame(names,r.n,(j,m,name)=>chat(r,{name,text:unesc(m)}),r.talk,r.lang)},
-again:(r)=>{if(r.game?.over())r.game=null},
-leave:(r,i)=>{if(r.game){r.seats[i].conns.forEach(c=>c.end());r.seats[i].conns.clear()}else drop(r,r.seats[i])},
+again:(r)=>{if(r.game?.over()){r.game=null;r.seats.filter(s=>s.left).forEach(s=>drop(r,s))}},
+leave:(r,i)=>{if(r.game){r.seats[i].left=true;r.seats[i].conns.forEach(c=>c.end());r.seats[i].conns.clear()}else drop(r,r.seats[i])},
 act:(r,i,b)=>r.game?.act(i,b.id,b.v),ready:(r,i,b)=>r.game?.ready(i,b.id,r.seats.map(on)),ring:(r,i)=>r.game?.ring(i),accuse:(r,i,b)=>r.game?.accuse(i,b.v),
 chat:(r,i,b)=>{const s=r.seats[i],t=String(b.text||'').trim().slice(0,120),m=r.game?r.game.canChat(i):'all';if(!t||!m)return;if(Date.now()-(s.said||0)<400)return;s.said=Date.now();chat(r,{name:s.name,text:t,dead:m==='dead'&&!r.game.over()})}};
 const json=(res,o,c=200)=>{res.writeHead(c,{'content-type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
  if(req.method==='GET'&&u.pathname==='/ping'){res.writeHead(204);return res.end()}
  res.writeHead(404);res.end()});
 /* 시간이 다 되면 저절로 다음으로 넘어간다. 모두 나간 방은 멈춰 둔다. */
-setInterval(()=>{const now=Date.now();for(const r of rooms.values())if(r.game&&r.seats.some(on))try{if(r.game.tick(r.seats.map(on),r.seats.map(s=>!on(s)&&now-s.t>20000)))push(r)}catch(e){console.error(e)}},300);
+setInterval(()=>{const now=Date.now();for(const r of rooms.values())if(r.game&&r.seats.some(on))try{if(r.game.tick(r.seats.map(on),r.seats.map(s=>!on(s)&&(s.left||now-s.t>20000))))push(r)}catch(e){console.error(e)}},300);
 setInterval(()=>{const now=Date.now();for(const r of rooms.values()){r.seats.forEach(s=>s.conns.forEach(c=>c.write(': ping\n\n')));
  if(!r.game){const gone=r.seats.filter(s=>!on(s)&&now-s.t>60000);gone.forEach(s=>drop(r,s));if(gone.length)push(r)}
  if(!r.seats.some(on)&&now-r.at>30*60000)rooms.delete(r.code)}},20000).unref();
