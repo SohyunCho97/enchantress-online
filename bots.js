@@ -74,7 +74,7 @@ function line(k,a,b){const u=used[k]??=[];let L=T[k].filter(x=>!u.includes(x));i
  return x.replace(/\{a\}/g,()=>typeof a==='number'?g.N(a):a).replace(/\{b\}/g,()=>b==null?'':g.N(b))}
 const S=()=>g.S(),P=i=>S().P[i],living=()=>g.alive().filter(i=>P(i).bot&&!P(i).gag),people=()=>S().P.map((_,i)=>i).filter(i=>!P(i).bot);
 const put=(i,ms,f,o)=>qu.push({i,at:Date.now()+ms,f,...o});
-const target=i=>g.max(g.alive().filter(j=>j!==i&&!(P(i).evil&&P(j).evil)),j=>(g.bad(P(i))?0:P(i).susp[j])+S().heat[j]*.6+Math.random()*.5);
+const target=i=>g.max(g.alive().filter(j=>j!==i&&!(g.bad(P(i))&&g.bad(P(j)))),j=>(g.bad(P(i))?0:P(i).susp[j])+S().heat[j]*.6+Math.random()*.5);
 const speaker=(not=[])=>{const L=living().filter(i=>!not.includes(i));return L.length?g.max(L,i=>-(tk?.n[i]||0)+Math.random()*1.2):null};
 function out(i,x,dead){if(tk&&!dead)tk.n[i]=(tk.n[i]||0)+1;S().say(i,x,dead)}
 /* 토론 시작. claims: 돋보기 등으로 알아낸 것 */
@@ -85,7 +85,7 @@ function auto(){const s=S(),i=speaker(last&&!tk.open?[last.i]:[]);if(i==null)ret
  if(tk.open){tk.open=false;const d=s.fell;return out(i,day1?line(s.ok?'wardok':'wardbad'):d!=null&&d!==i?line('dead1',d):line('safe'))}
  if(last&&last.s&&!last.done&&g.alive().includes(last.j)){last.done=true;
   if(P(last.j).bot&&!P(last.j).gag&&Math.random()<.75){const b=last.i;return out(last.j,Math.random()<.45?line('denyb',null,b):line('deny'))}
-  if(i!==last.j&&Math.random()<.6){const mate=P(i).evil&&P(last.j).evil;return out(i,line(mate||Math.random()<.4?'disagree':'agree',last.j))}}
+  if(i!==last.j&&Math.random()<.6){const mate=g.bad(P(i))&&g.bad(P(last.j));return out(i,line(mate||Math.random()<.4?'disagree':'agree',last.j))}}
  const q=!tk.many&&people().filter(j=>P(j).alive&&!P(j).gag&&!tk.spoke.has(j)&&!tk.poked.has(j));
  const r=Math.random();
  if(q&&q.length&&r<.4){const j=any(q);tk.poked.add(j);const k=any(day1?['quiet','ask']:['quiet','ask','askcard']);return out(i,line(k,j))}
@@ -105,7 +105,7 @@ function hear(i,text,dead){const x=text.toLowerCase();
  if(RE.card.test(x))return go(one,1600,()=>{const c=g.card(one);return c?line('card',c):line('nocard')});
  if(RE.who.test(x)&&(hit==null||bot!=null)){const say=j=>()=>{const t=target(j);last={i:j,j:t,s:true};return t==null?line('idle'):line('who',t)};go(one,1500,say(one));const two=speaker([one]);if(bot==null&&two!=null)go(two,3800,say(two));return}
  if(hit!=null&&sus){if(once(i,'+'))S().heat[hit]+=.45;last={i,j:hit,s:true,done:true};
-  if(bot!=null)go(bot,1300,()=>Math.random()<.35?line('denyb',null,i):line('deny'));const o=speaker([hit]);if(o!=null&&(bot==null||Math.random()<.65))go(o,bot==null?1500:3900,()=>line(P(o).evil&&P(hit).evil||Math.random()<.35?'disagree':'agree',hit));return}
+  if(bot!=null)go(bot,1300,()=>Math.random()<.35?line('denyb',null,i):line('deny'));const o=speaker([hit]);if(o!=null&&(bot==null||Math.random()<.65))go(o,bot==null?1500:3900,()=>line(g.bad(P(o))&&g.bad(P(hit))||Math.random()<.35?'disagree':'agree',hit));return}
  if(RE.hi.test(x)){go(one,1000,()=>line('hi'));const two=speaker([one]);if(two!=null)go(two,2400,()=>line('hi'));return}
  if(RE.laugh.test(x))return go(one,1000,()=>line('laugh'));
  if(bot!=null||Math.random()<(tk?.many?.2:.75))go(one,1700,()=>line('idle'))}
