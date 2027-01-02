@@ -188,7 +188,7 @@ function view(i,on=[]){const p=P(i),al=bad(p)?ids((x,j)=>x.alive&&bad(x)&&j!==i)
   if(s.k==='misres')Object.assign(o,{ok:S.ok,again:S.day>1,teams:S.teams.map((t,j)=>({names:[...t].sort((a,b)=>a-b).map(N),wrong:t.filter(wrong).length,g:S.slots[j].map(x=>({p:S.drawn[x],bad:wrong(x)}))}))});
   if(s.k==='talk')Object.assign(o,{gag:ids(x=>x.alive&&x.gag).map(N),accuse:S.P.some(x=>x.bot)&&p.alive&&!p.gag&&S.said[i]==null?alive().filter(j=>j!==i).map(j=>[j,N(j)]):null,last:S.day===1});
   if(s.k==='tally')Object.assign(o,{c:Object.entries(s.c).sort((a,b)=>b[1]-a[1]).map(([x,c])=>[N(x),c]),cand:S.cand==null?null:N(S.cand),bellOpen:bellOpen(),bell:p.alive&&p.r==='bell'&&!S.bell&&S.cand!=null&&!S.ring,rang:p.r==='bell'&&S.ring});
-  if(s.k==='over')Object.assign(o,{w:s.w,mvp:s.mvp,hl:s.hl,rows:S.P.map((x,j)=>({name:N(j),alive:x.alive,rk:x.r,role:ROLE[x.r][0],side:side(x),conv:x.conv,inh:x.inh,win:s.win.includes(j)}))});
+  if(s.k==='over')Object.assign(o,{w:s.w,by:s.by,mvp:s.mvp,hl:s.hl,rows:S.P.map((x,j)=>({name:N(j),alive:x.alive,rk:x.r,role:ROLE[x.r][0],side:side(x),conv:x.conv,inh:x.inh,win:s.win.includes(j)}))});
   out.pub=o}
  else{const q=S.qs[i][0];if(q){q.id??=++uid;const o={k:q.k,id:q.id};
    if(q.k==='msg')o.text=q.text;if(q.k==='got')o.cards=p.got.map(c=>CARD[c]);if(q.k==='pat')o.p=S.pat[i];
