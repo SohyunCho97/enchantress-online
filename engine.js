@@ -12,7 +12,7 @@ mirror:[_('리플렉션'),'선',_('돋보기로 확인하면 악으로 보여요
 puppet:[_('인형술사'),'악',_('밤마다 한 명을 골라 다음 날 투표를 대신 정해요.')],
 exo:[_('퇴마사'),'선',_('밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.')],
 grave:[_('묘지기'),'선',_('죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.')],
-bell:[_('종지기'),'선',_('투표 결과가 나온 뒤 종을 울려 처형을 취소해요. 한 번뿐이고 정체가 공개돼요.')],
+bell:[_('종지기'),'선',_('투표 결과가 나온 뒤 종을 울려 처형을 취소해요. 게임당 한 번이에요. 누가 울렸는지는 아무도 몰라요.')],
 post:[_('우체부'),'선',_('밤마다 한 명을 골라, 그 사람이 그날 어떤 카드를 누구에게 보냈는지 몰래 봐요.')],
 twin:[_('쌍둥이'),'선',_('서로를 알고 시작해요. 한 명이 죽으면 남은 쪽의 투표가 2표가 돼요.')],
 gamb:[_('도박꾼'),'중립',_('다음 날 처형될 사람을 맞히는 것이 목표예요.')],
@@ -83,7 +83,7 @@ tally(){const c={};if(S.pup&&P(S.pup.who).alive&&S.votes[S.pup.who]!==undefined&
  S.q=[{k:'tally',c}];S.next='exec'},
 exec(){S.last=null;let end=false;const L=[];if(S.cand==null)L.push(_('표가 갈려 아무도 처형되지 않았어요.'));
  else{const b=S.P.findIndex(p=>p.alive&&p.r==='bell');
- if(S.ring&&b>=0&&!S.bell){S.bell=true;const g=P(S.cand);if(S.cand===b)mark(4,_('{0}님이 종을 울려 자기 목숨을 구했어요.',N(b)),b,3);else if(bad(g))mark(5,_('{0}님이 종을 울렸는데, 하필 악인 {1}님을 살려줬어요.',N(b),N(S.cand)),bad(P(b))?b:null,4);else mark(5,_('{0}님이 종을 울려 억울한 {1}님을 살렸어요!',N(b),N(S.cand)),b,5);L.push(_('종이 울렸어요. {0}님의 처형이 취소됐어요.',N(S.cand)),_('종지기는 {0}님이에요.',N(b)))}
+ if(S.ring&&b>=0&&!S.bell){S.bell=true;const g=P(S.cand);if(S.cand===b)mark(4,_('{0}님이 종을 울려 자기 목숨을 구했어요.',N(b)),b,3);else if(bad(g))mark(5,_('{0}님이 종을 울렸는데, 하필 악인 {1}님을 살려줬어요.',N(b),N(S.cand)),bad(P(b))?b:null,4);else mark(5,_('{0}님이 종을 울려 억울한 {1}님을 살렸어요!',N(b),N(S.cand)),b,5);L.push(_('종이 울렸어요. {0}님의 처형이 취소됐어요.',N(S.cand)))}
  else{if(S.ring)L.push(_('종은 울리지 않았어요.'));S.last=S.cand;const x=P(S.cand);if(x.evil){mark(6,_('투표로 악인 {0}님을 잡아냈어요!',N(S.cand)));for(const i in S.votes)if(S.votes[i]===S.cand&&!bad(P(i)))credit(+i,3,_('악을 잡아내는 데 한 표를 보탰어요.'))}else if(ROLE[x.r][1]==='선'&&!x.conv)mark(2,_('{0}님이 억울하게 처형됐어요.',N(S.cand)));L.push(_('{0}님이 처형됐어요. 직업은 공개되지 않아요.',N(S.cand)));
   for(const i of alive())if(P(i).r==='gamb'&&!P(i).conv&&S.pred[i]===S.cand){P(i).hits++;mark(2,_('{0}님이 처형될 사람을 정확히 예측했어요.',N(i)),i,2);P(i).news.push(_('예측이 맞았어요. 지금까지 {0}번이에요.',P(i).hits))}
   kill(S.cand);const g=S.n>6?ids(p=>p.alive&&p.r==='gamb'&&!p.conv&&p.hits>=goal(S.n))[0]:null;end=g!=null?over('중립',g):won()}}

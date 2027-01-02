@@ -10,7 +10,7 @@ const EN={
 '밤마다 한 명을 골라 다음 날 투표를 대신 정해요.':'Each night, pick someone and decide their vote for the next day.',
 '밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.':'At night, block or break the hex on one player. Guess wrong and you sit out the next night.',
 '죽은 사람에게 카드로 질문해요. 카드 3장은 각각 한 번만 쓸 수 있어요.':'Ask the dead a question. You have 3 question cards, and each one works once.',
-'투표 결과가 나온 뒤 종을 울려 처형을 취소해요. 한 번뿐이고 정체가 공개돼요.':'After the votes are in, ring the bell to cancel the execution. Once only, and it reveals who you are.',
+'투표 결과가 나온 뒤 종을 울려 처형을 취소해요. 게임당 한 번이에요. 누가 울렸는지는 아무도 몰라요.':'After the votes are in, ring the bell to cancel the execution. Once per game, and nobody finds out it was you.',
 '밤마다 한 명을 골라, 그 사람이 그날 어떤 카드를 누구에게 보냈는지 몰래 봐요.':'Each night, pick someone and see which card they mailed that day, and to whom.',
 '서로를 알고 시작해요. 한 명이 죽으면 남은 쪽의 투표가 2표가 돼요.':'You two know each other from the start. If one dies, the other’s vote counts twice.',
 '다음 날 처형될 사람을 맞히는 것이 목표예요.':'Your goal: predict who gets executed the next day.',
@@ -23,7 +23,7 @@ const EN={
 '누군가 문고리를 돌리는 소리가 들렸습니다.':'Someone tried a doorknob in the dark.','하지만 아침이 되자, 모두 무사히 눈을 떴습니다.':'But by morning, everyone woke up alive.','창밖으로 검은 그림자가 스쳐 지나갔습니다.':'A black shadow slipped past the windows.','다행히 아무도 목숨을 잃지 않았습니다.':'Luckily, nobody died.','밤새 까마귀 떼가 지붕 위를 맴돌았습니다.':'Crows circled the rooftops all night.','이상하게도, 사라진 사람은 없습니다.':'Strangely, no one is missing.','주문에 걸렸어요. 이제 악이 이겨야 당신도 이겨요. 원래 능력은 그대로예요.':'You’ve been HEXED. Now you win only if Evil wins. You keep your ability.','{0}일째 아침':'Morning of Day {0}',
 '주문 방어진':'The Ward','오늘은 처형이 없어요. 다 함께 주문을 막을 방어진을 그려요.':'No execution today. Draw a ward together to keep the hex out.','각자 문양을 5초 동안 외운 뒤 그대로 그리세요.':'Memorize your symbol for 5 seconds, then draw it from memory.',
 '우체부로서 봤어요. {0}님이 주문카드를 보냈어요.':'I’m the Mail Carrier. {0} mailed the Hex Card!','돋보기로 봤는데 {0}님은 {1}이에요.':'I used a Magnifier. {0} is {1}.','저는 {0}님이 의심돼요.':'I think it’s {0}.',
-'표가 갈려 아무도 처형되지 않았어요.':'No clear majority. Nobody was executed.','종이 울렸어요. {0}님의 처형이 취소됐어요.':'The bell rang! {0} is spared.','종지기는 {0}님이에요.':'The Bell Ringer is {0}.','종은 울리지 않았어요.':'The bell didn’t ring.','{0}님이 처형됐어요. 직업은 공개되지 않아요.':'{0} was executed. Their role stays secret.','예측이 맞았어요. 지금까지 {0}번이에요.':'You called it! Correct so far: {0}.','투표가 끝났어요':'The vote is over',
+'표가 갈려 아무도 처형되지 않았어요.':'No clear majority. Nobody was executed.','종이 울렸어요. {0}님의 처형이 취소됐어요.':'The bell rang! {0} is spared.','종은 울리지 않았어요.':'The bell didn’t ring.','{0}님이 처형됐어요. 직업은 공개되지 않아요.':'{0} was executed. Their role stays secret.','예측이 맞았어요. 지금까지 {0}번이에요.':'You called it! Correct so far: {0}.','투표가 끝났어요':'The vote is over',
 '{0} {1}장':(n,c)=>`${n}: ${c}`,'카드를 섞어서 배달했어요. 받은 장수는 이래요.':'Cards were shuffled and delivered. Here’s how many each player got.','남은 카드가 없어서 오늘은 배달이 없어요.':'No cards left, so no mail today.','미션 보상 돋보기는 {0}님이 받았어요.':'The mission reward, a Magnifier, goes to {0}.','이제 말하지 말고 밤을 맞이하세요.':'Stop talking now. Night is falling.','카드 배달 끝':'You’ve got mail',
 /* 고르기 */
 '누구의 직업을 물려받을까요?':'Whose role will you inherit?','오늘 밤 누구를 공격할까요?':'Who do you attack tonight?','<br><small>동료가 {0}님을 골랐어요. 마지막에 고른 사람이 공격받아요.</small>':'<br><small>Your teammate picked {0}. The last pick is the one that counts.</small>','내일 누구의 투표를 조종할까요?':'Whose vote will you control tomorrow?','{0}님이 누구에게 투표하게 할까요?':'Who will {0} vote for?',
