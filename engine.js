@@ -7,7 +7,7 @@ const R=n=>Math.floor(Math.random()*n),any=a=>a[R(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ROLE={
-ench:[_('인챈트리스'),'악',_('주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 게임당 한 번이에요.')],
+ench:[_('인챈트리스'),'악',_('주문카드를 배달하면, 받은 사람이 다음 날 아침부터 악의 편이 돼요. 첫날 막히면 셋째 날 한 번 더 기회가 와요.')],
 mirror:[_('리플렉션'),'선',_('돋보기로 확인하면 악으로 보여요. 누명을 쓰면 말로 풀어야 해요.')],
 puppet:[_('인형술사'),'악',_('밤마다 한 명을 골라 다음 날 투표를 대신 정해요.')],
 exo:[_('퇴마사'),'선',_('밤에 한 명의 주문을 막거나 풀어요. 주문이 없는 사람을 고르면 다음 밤은 쉬어요.')],
@@ -16,14 +16,17 @@ bell:[_('종지기'),'선',_('투표 결과가 나온 뒤 종을 울려 처형�
 post:[_('우체부'),'선',_('밤마다 한 명을 골라, 그 사람이 그날 어떤 카드를 누구에게 보냈는지 몰래 봐요.')],
 twin:[_('쌍둥이'),'선',_('서로를 알고 시작해요. 한 명이 죽으면 남은 쪽의 투표가 2표가 돼요.')],
 gamb:[_('도박꾼'),'중립',_('다음 날 처형될 사람을 맞히는 것이 목표예요.')],
+plague:[_('역병의사'),'중립',_('모두가 쓰러지기를 기다려요. 많은 사람이 죽을 때까지 살아남으면 혼자 이겨요.')],
 heir:[_('상속자'),'중립',_('첫날 밤에 고른 사람이 죽으면 직업과 진영을 물려받아요. 물려받지 못하면 끝까지 살아남아야 이겨요.')]};
 const CARD={letter:[_('일반 편지'),_('아무 효과가 없어요.')],lens:[_('돋보기'),_('받은 날 밤, 한 명의 진영을 확인해요.')],shield:[_('방패'),_('받은 날 밤, 공격을 막아요.')],mega:[_('확성기'),_('다음 날 투표가 1표 늘어나요.')],gag:[_('재갈'),_('다음 날 말할 수 없어요. 투표는 할 수 있어요.')],spell:[_('주문카드'),_('막지 못하면 다음 날 아침부터 악의 편이 돼요.')]};
 const ASK=[_('당신을 죽인 사람이 누군지 아나요?'),_('어제 처형은 옳았다고 생각하나요?'),_('살아 있을 때 숨긴 것이 있나요?')],ANS=[_('예'),_('아니오'),_('모르겠다')];
 /* 이번 판에 나올 직업. 인챈트리스 1명과 중립 NEU명은 꼭 나오고, 나머지는 선 직업에서 무작위로 뽑는다. 리플렉션은 8명부터 나온다. 쌍둥이는 늘 둘이 함께 나온다. */
 const NEU={5:1,6:2,7:1,8:1,9:2,10:2};
 function pickSet(n){const c=n-1-NEU[n],one=['exo','grave','bell','post',...(n<8?[]:['mirror'])],tw=c>one.length||(c>=3&&Math.random()<(c<4?.3:.6));
- return['ench',...shuf(['gamb','heir']).slice(0,NEU[n]),...(tw?['twin','twin']:[]),...shuf(one).slice(0,c-(tw?2:0))]}
+ return['ench',...shuf(['gamb','heir','plague']).slice(0,NEU[n]),...(tw?['twin','twin']:[]),...shuf(one).slice(0,c-(tw?2:0))]}
 const AB={5:[1,1,2,1],6:[1,1,2,2],7:[2,1,2,2],8:[2,1,3,2],9:[2,1,3,3],10:[2,1,4,3]};
+/* 역병의사는 살아남은 사람이 이 수 이하가 되면 이긴다 (자신 포함) */
+const DOOM={5:3,6:3,7:4,8:4,9:4,10:5};
 const hand=n=>n<7?3:n<9?4:5,goal=n=>n<7?1:n<9?2:3;
 let S={n:total,h:names.length,names},uid=0;
 const N=i=>esc(S.P[i].name),P=i=>S.P[i],ids=f=>S.P.map((_,i)=>i).filter(i=>f(S.P[i],i)),alive=()=>ids(p=>p.alive);
@@ -35,6 +38,7 @@ const X=d=>20+d%3*30,Y=d=>20+Math.floor(d/3)*30;
 const mid=(a,b)=>(a%3+b%3)%2===0&&(Math.floor(a/3)+Math.floor(b/3))%2===0?(a+b)/2:-1;
 const gen=()=>{for(;;){const p=[R(9)];while(p.length<4){const o=[...Array(9).keys()].filter(d=>!p.includes(d)&&mid(p[p.length-1],d)<0);if(!o.length)break;p.push(any(o))}if(p.length===4)return p}};
 const key=p=>p.slice(1).map((d,i)=>[p[i],d].sort().join('')).sort().join('|'),same=(a,b)=>key(a)===key(b);
+const sealed=()=>S.ok&&S.day<4;
 const wrong=i=>!same(S.drawn[i],S.pat[i]);
 
 /* 직업 나누기. hist[i]=[지난 직업,연속 횟수]. 같은 직업이 이어질 확률을 낮추고, 인챈트리스는 세 번 연속 나오지 않는다. */
@@ -50,7 +54,7 @@ function newGame(){
 function mark(w,t,who,p){if(S.hl.some(h=>h.t===t))return;S.hl.push({d:S.day,n:S.next==='dawn',w,t,o:S.hl.length});if(who!=null)credit(who,p,t)}
 function credit(i,p,t){S.pt[i]=(S.pt[i]||0)+p;if(t&&!(S.why[i]?.p>=p))S.why[i]={p,t}}
 function mvp(win,solo){const f=i=>(S.pt[i]||0)+(win.includes(i)?6:0)+(P(i).alive?1:0)+(P(i).bot?0:.5)+(i===solo?8:0),i=max(S.P.map((_,i)=>i),f),p=P(i);
- return{name:N(i),rk:p.r,role:ROLE[p.r][0],side:side(p),t:i===solo?_('처형될 사람을 정확히 예측해서 혼자 이겼어요.'):S.why[i]?.t||(win.includes(i)&&p.alive?_('끝까지 살아남아 승리했어요.'):_('이긴 편에 힘을 보탰어요.'))}}
+ return{name:N(i),rk:p.r,role:ROLE[p.r][0],side:side(p),t:i===solo?p.r==='plague'?_('많은 사람이 죽을 때까지 살아남아 혼자 이겼어요.'):_('처형될 사람을 정확히 예측해서 혼자 이겼어요.'):S.why[i]?.t||(win.includes(i)&&p.alive?_('끝까지 살아남아 승리했어요.'):_('이긴 편에 힘을 보탰어요.'))}}
 /* 화면을 덮는 알림. k: sent 주문카드 받음, hexed 저주에 걸림, safe 막아줌, free 풀림 */
 function pop(p,k,n){p.pop={id:Math.random().toString(36).slice(2),k,n}}
 /* 살아 있는 사람만 풀린다. 저주에 걸린 채 죽은 사람은 끝까지 악의 편이다. */
@@ -58,8 +62,8 @@ function release(){S.P.forEach(p=>{if(p.conv&&p.alive){p.conv=false;pop(p,'free'
 function kill(i){const d=P(i);d.alive=false;d.pop=null;d.hand=[];if(d.r==='ench')release();
  S.P.forEach(p=>{if(p.alive&&p.r==='heir'&&p.pick===i){mark(3,_('{0}님이 죽은 {1}님의 직업을 물려받았어요.',esc(p.name),N(i)),S.P.indexOf(p),2);p.r=d.r;p.evil=d.evil;p.inh=true;if(p.evil)p.conv=false;p.news.push(_('{0}의 직업을 물려받았어요. 새 직업은 {1}!',N(i),ROLE[p.r][0]));if(p.evil)S.P.forEach(x=>{if(x!==p&&x.alive&&x.evil)x.news.push(_('{0}도 이제 악이에요.',esc(p.name)))})}})}
 function over(w,solo){S.next='';S.turns=[];const win=ids((p,i)=>solo!=null?i===solo:side(p)===w||(p.r==='gamb'&&!p.conv&&S.n<7&&p.alive&&p.hits>0)||(p.r==='heir'&&!p.conv&&p.alive));
- S.q=[{k:'over',w,win,mvp:mvp(win,solo),hl:[...S.hl].sort((a,b)=>b.w-a.w).slice(0,5).sort((a,b)=>a.o-b.o).map(({d,n,t})=>({d,n,t}))}];return true}
-function won(){const e=ids(p=>p.alive&&p.evil).length,o=alive().length-e;return !e?over('선'):e>=o?over('악'):false}
+ S.q=[{k:'over',w,by:solo!=null?ROLE[P(solo).r][0]:'',win,mvp:mvp(win,solo),hl:[...S.hl].sort((a,b)=>b.w-a.w).slice(0,5).sort((a,b)=>a.o-b.o).map(({d,n,t})=>({d,n,t}))}];return true}
+function won(){const d=S.P.findIndex(p=>p.alive&&p.r==='plague'&&!p.conv);if(d>=0&&alive().length<=DOOM[S.n]){mark(6,_('{0}님은 모두가 쓰러질 때까지 끝내 살아남았어요.',N(d)),d,4);return over('중립',d)}const e=ids(p=>p.alive&&p.evil).length,o=alive().length-e;return !e?over('선'):e>=o?over('악'):false}
 const pub=(t,lines,x)=>S.q.push({k:'pub',t,lines,...x});
 const B={
 night(){S.day++;S.atk=null;S.pup=null;S.pred={};S.turns=alive();S.next='dawn'},
@@ -67,9 +71,9 @@ dawn(){const t=S.atk,L=[];S.fell=null;if(t!=null&&P(t).alive&&!P(t).shield){if(S
  else{if(t!=null&&P(t).alive&&P(t).shBy!=null)mark(6,_('{0}님이 보낸 방패가 {1}님을 공격에서 지켰어요!',N(P(t).shBy),N(t)),P(t).shBy,5);L.push(...any([[_('누군가 문고리를 돌리는 소리가 들렸습니다.'),_('하지만 아침이 되자, 모두 무사히 눈을 떴습니다.')],[_('창밖으로 검은 그림자가 스쳐 지나갔습니다.'),_('다행히 아무도 목숨을 잃지 않았습니다.')],[_('밤새 까마귀 떼가 지붕 위를 맴돌았습니다.'),_('이상하게도, 사라진 사람은 없습니다.')]]))}
  const e=S.P.some(p=>p.alive&&p.r==='ench');
  S.P.forEach(p=>{if(p.spell&&p.alive&&!p.evil&&e){if(!p.conv){pop(p,'hexed',S.P.filter(x=>x.alive&&x.evil).map(x=>x.name).join(', '));if(S.hexBy!=null)mark(5,_('{0}님의 저주에 걸려 {1}님이 악의 편이 됐어요.',N(S.hexBy),esc(p.name)),S.hexBy,4)}p.conv=true;p.news.push(_('주문에 걸렸어요. 이제 악이 이겨야 당신도 이겨요. 원래 능력은 그대로예요.'));const es=ids(x=>x.alive&&x.evil);p.news.push(_('인챈트리스는 {0}님이에요. 이제 한편이에요.',es.map(N).join(', ')));es.forEach(j=>{pop(P(j),'ally',p.name);P(j).news.push(_('저주가 통했어요. {0}님이 이제 당신 편이에요.',esc(p.name)))})}p.spell=false;p.shield=false;p.shBy=null;p.lens=0;p.had=p.got;p.got=[]});
- pub(_('{0}일째 아침',S.day),L);if(won()){S.q.unshift({k:'pub',t:_('{0}일째 아침',S.day),lines:L});return}S.next=S.day===1?'mission':'talk'},
-mission(){const a=shuf(alive()),h=Math.floor(a.length/2);S.teams=[a.slice(0,h),a.slice(h)];S.pat=S.P.map(gen);S.drawn=[];pub(_('주문 방어진'),[_('오늘은 처형이 없어요. 다 함께 주문을 막을 방어진을 그려요.'),_('각자 문양을 5초 동안 외운 뒤 그대로 그리세요.')]);S.turns=alive();S.next='misres'},
-misres(){S.slots=S.teams.map(shuf);const c=S.teams.map(t=>t.filter(wrong).length);S.ok=!(c[0]+c[1]);if(S.ok)mark(1,_('다 함께 방어진을 완성해 하루 동안 저주를 막았어요.'));else{const e=S.teams.flat().filter(i=>P(i).evil&&wrong(i))[0];if(e!=null)mark(2,_('{0}님이 정체를 숨기고 방어진을 망쳤어요.',N(e)),e,2)}S.teams.forEach((t,j)=>{if(c[j])S.P.forEach(p=>t.forEach(i=>p.susp[i]+=.25))});S.q=[{k:'misres'}];S.next='talk'},
+ pub(_('{0}일째 아침',S.day),L);if(won()){S.q.unshift({k:'pub',t:_('{0}일째 아침',S.day),lines:L});return}S.next=S.day===1||(S.day===3&&S.redo)?'mission':'talk'},
+mission(){const again=S.day>1;if(again&&S.back){const e=S.P.find(p=>p.alive&&p.r==='ench');if(e&&!e.hand.includes('spell'))e.hand.push('spell')}const a=shuf(alive()),h=Math.floor(a.length/2);S.teams=[a.slice(0,h),a.slice(h)];S.pat=S.P.map(gen);S.drawn=[];pub(again?_('다시 그리는 방어진'):_('주문 방어진'),[...(again?[_('첫 저주가 막히자 인챈트리스가 다시 주문을 외워요.'),_('방어진이 깨지면 오늘 주문카드를 보낼 수 있어요. 투표는 그대로 해요.')]:[_('오늘은 처형이 없어요. 다 함께 주문을 막을 방어진을 그려요.')]),_('각자 문양을 5초 동안 외운 뒤 그대로 그리세요.')]);S.turns=alive();S.next='misres'},
+misres(){S.slots=S.teams.map(shuf);const c=S.teams.map(t=>t.filter(wrong).length);S.ok=!(c[0]+c[1]);if(S.day===1)S.redo=S.ok;if(S.ok)mark(1,_('다 함께 방어진을 완성해 하루 동안 저주를 막았어요.'));else{const e=S.teams.flat().filter(i=>P(i).evil&&wrong(i))[0];if(e!=null)mark(2,_('{0}님이 정체를 숨기고 방어진을 망쳤어요.',N(e)),e,2)}S.teams.forEach((t,j)=>{if(c[j])S.P.forEach(p=>t.forEach(i=>p.susp[i]+=.25))});S.q=[{k:'misres'}];S.next='talk'},
 talk(){const claims=[];for(const i of alive()){const p=P(i);if(!p.bot||p.gag)continue;let c=p.claim;p.claim=null;const foes=alive().filter(j=>j!==i&&!bad(P(j)));
   if(bad(p))c=Math.random()<.25&&foes.length?{j:any(foes),s:'악',m:S.n>7&&S.day>1&&Math.random()<.3?1:0}:null;
   if(c&&P(c.j).alive){S.heat[c.j]+=c.s==='악'?1:-.5;claims.push({i,j:c.j,s:c.s,t:`${c.m===2?_('저주에 걸렸다가 풀렸어요. 인챈트리스는 {0}님이에요!',N(c.j)):c.m?_('우체부로서 봤어요. {0}님이 주문카드를 보냈어요.',N(c.j)):_('돋보기로 봤는데 {0}님은 {1}이에요.',N(c.j),_(c.s))}`})}
@@ -88,7 +92,7 @@ exec(){S.last=null;let end=false;const L=[];if(S.cand==null)L.push(_('표가 갈
   for(const i of alive())if(P(i).r==='gamb'&&!P(i).conv&&S.pred[i]===S.cand){P(i).hits++;mark(2,_('{0}님이 처형될 사람을 정확히 예측했어요.',N(i)),i,2);P(i).news.push(_('예측이 맞았어요. 지금까지 {0}번이에요.',P(i).hits))}
   kill(S.cand);const g=S.n>6?ids(p=>p.alive&&p.r==='gamb'&&!p.conv&&p.hits>=goal(S.n))[0]:null;end=g!=null?over('중립',g):won()}}
  S.P.forEach(p=>{p.mega=0;p.gag=false});const s={k:'pub',t:_('투표가 끝났어요'),lines:L};S.q.unshift(s);if(!end)S.next='deliver'},
-deliver(){S.out=[];S.rew={};S.turns=alive();S.next='post'},
+deliver(){/* 주문카드만 남았는데 막혀 있으면 보낼 편지를 한 장 준다 */if(sealed())S.P.forEach(p=>{if(p.alive&&p.hand.length&&p.hand.every(c=>c==='spell'))p.hand.push('letter')});S.out=[];S.rew={};S.turns=alive();S.next='post'},
 post(){S.hexBy=null;const L=[],c={};for(const o of S.out){const p=P(o.to);if(!p.alive)continue;c[o.to]=(c[o.to]||0)+1;p.got.push(o.c);if(o.c==='spell'){p.spell=!p.evil;S.hexBy=o.from}else if(o.c==='shield'){p.shield=true;p.shBy=o.from}else if(o.c==='gag')p.gag=true;else if(o.c==='lens')p.lens++;else if(o.c==='mega')p.mega++}
  S.P.forEach(p=>p.got=shuf(p.got));
  if(S.out.length)L.push(_('카드를 섞어서 배달했어요. 받은 장수는 이래요.'),Object.keys(c).map(i=>_('{0} {1}장',N(i),c[i])).join(', '));else L.push(_('남은 카드가 없어서 오늘은 배달이 없어요.'));
@@ -118,7 +122,7 @@ heir:{q:_('누구의 직업을 물려받을까요?'),o:pl(),do:(s,v)=>{P(s.who).
 attack:{q:s=>_('오늘 밤 누구를 공격할까요?')+(S.atk!=null&&P(s.who).evil?_('<br><small>동료가 {0}님을 골랐어요. 마지막에 고른 사람이 공격받아요.</small>',N(S.atk)):''),o:pl(p=>!bad(p)),do:(s,v)=>{S.atk=v;S.atkBy=s.who},bot:s=>S.atk??any(K.attack.o(s).filter(x=>!P(x[0]).conv&&!P(x[0]).spell).concat(K.attack.o(s).slice(0,1)))[0]},
 pupWho:{q:_('내일 누구의 투표를 조종할까요?'),o:pl(p=>!p.evil),do:(s,v)=>{S.pup={who:v,to:v}},bot:foe},
 pupTo:{q:s=>_('{0}님이 누구에게 투표하게 할까요?',N(S.pup.who)),o:s=>alive().filter(i=>i!==S.pup.who).map(i=>[i,N(i)]),do:(s,v)=>{S.pup.to=v},bot:s=>any(K.pupTo.o(s).filter(x=>!P(x[0]).evil).concat(K.pupTo.o(s).slice(0,1)))[0]},
-exo:{q:_('누구의 주문을 풀까요?'),o:s=>[...pl()(s),[-1,_('오늘은 쉬기')]],do:(s,v)=>{if(v<0)return;const t=P(v);if(t.spell){t.spell=false;mark(6,_('{0}님이 저주를 막아 {1}님을 구했어요!',N(s.who),N(v)),s.who,5);if(!t.conv)pop(t,'safe');t.news.push(_('누군가 당신에게 온 주문을 막아줬어요.'));return _('{0}님에게 간 주문을 막았어요.',N(v))}if(t.conv){t.conv=false;ids(x=>x.alive&&x.evil).forEach(j=>{P(j).news.push(_('{0}님의 저주가 풀렸어요. 이제 당신 편이 아니에요.',N(v)));if(t.bot){t.susp[j]=4;t.claim={j,s:'악',m:2}}});mark(6,_('{0}님이 {1}님에게 걸린 저주를 풀었어요!',N(s.who),N(v)),s.who,5);pop(t,'free');t.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'));return _('{0}님의 주문을 풀었어요.',N(v))}P(s.who).rest=S.day+1;return _('{0}님은 주문에 걸리지 않았어요. 다음 밤은 쉬어야 해요.',N(v))},bot:s=>bad(P(s.who))||Math.random()<.4?-1:any(pl()(s))[0]},
+exo:{q:_('누구의 주문을 풀까요?'),o:s=>[...pl()(s),[-1,_('오늘은 쉬기')]],do:(s,v)=>{if(v<0)return;const t=P(v);if(t.spell){t.spell=false;if(S.day===2)S.redo=S.back=true;mark(6,_('{0}님이 저주를 막아 {1}님을 구했어요!',N(s.who),N(v)),s.who,5);if(!t.conv)pop(t,'safe');t.news.push(_('누군가 당신에게 온 주문을 막아줬어요.'));return _('{0}님에게 간 주문을 막았어요.',N(v))}if(t.conv){t.conv=false;ids(x=>x.alive&&x.evil).forEach(j=>{P(j).news.push(_('{0}님의 저주가 풀렸어요. 이제 당신 편이 아니에요.',N(v)));if(t.bot){t.susp[j]=4;t.claim={j,s:'악',m:2}}});mark(6,_('{0}님이 {1}님에게 걸린 저주를 풀었어요!',N(s.who),N(v)),s.who,5);pop(t,'free');t.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'));return _('{0}님의 주문을 풀었어요.',N(v))}P(s.who).rest=S.day+1;return _('{0}님은 주문에 걸리지 않았어요. 다음 밤은 쉬어야 해요.',N(v))},bot:s=>bad(P(s.who))||Math.random()<.4?-1:any(pl()(s))[0]},
 pred:{q:_('내일 누가 처형될까요?'),o:pl(),do:(s,v)=>{S.pred[s.who]=v},bot:s=>max(pl()(s).map(x=>x[0]),j=>S.heat[j]+Math.random())},
 graveWho:{q:_('누구에게 물어볼까요?'),o:()=>[...ids(p=>!p.alive).map(i=>[i,N(i)]),[-1,_('오늘은 묻지 않기')]],do:(s,v)=>{if(v>=0)S.qs[s.who].unshift({k:'graveCard',who:s.who,d:v})},bot:s=>any(K.graveWho.o(s))[0]},
 graveCard:{q:s=>_('{0}님에게 무엇을 물을까요?',N(s.d)),wide:1,o:()=>cards().map(c=>[c,ASK[c]]),do:(s,v)=>{S.used.push(v);const q={k:'ans',who:s.d,c:v,by:s.who};if(P(s.d).bot)return reply(q,K.ans.bot(q));S.qs[s.d].push(q);S.qs[s.who].unshift({k:'wait',who:s.who})},bot:s=>any(K.graveCard.o(s))[0]},
@@ -128,7 +132,7 @@ dummy:{q:_('지금 누가 가장 수상한가요?'),note:_('게임에는 영향�
 ans:{q:s=>ASK[s.c],note:_('묘지기가 당신에게 물었어요. 거짓말해도 돼요.'),wide:1,o:()=>ANS.map((x,i)=>[i,x]),do:(s,v)=>{const q=S.qs[s.by];if(q[0]?.k==='wait')q.shift();tell(s.by,reply(s,v))},bot:s=>s.c===0?(R(6)?1:0):R(3)},
 vote:{q:_('누구를 처형할까요?'),o:s=>[...pl()(s),[-1,_('기권')]],do:(s,v)=>{S.votes[s.who]=v},bot:s=>{const p=P(s.who);if(Math.random()<.08)return -1;return max(pl(x=>!(bad(p)&&bad(x)))(s).map(x=>x[0]),j=>(bad(p)?0:p.susp[j])+S.heat[j]*.6+Math.random()*.4)??-1}},
 reward:{q:_('돋보기를 누구에게 줄까요?'),note:_('가장 많은 표를 받은 한 명이 오늘 밤 돋보기를 써요.'),o:pl(),do:(s,v)=>{S.rew[s.who]=v},bot:s=>trust(s,-1)},
-card:{q:_('어떤 카드를 보낼까요?'),lock:s=>P(s.who).hand.includes('spell')&&S.day===1&&S.ok?_('주문카드 (내일부터)'):'',note:s=>!P(s.who).hand.includes('spell')?'':S.day===1&&S.ok?_('첫날 방어진이 완성돼서 오늘은 주문카드를 보낼 수 없어요. 내일부터 보낼 수 있어요.'):_('지금 주문카드를 보낼 수 있어요! 게임당 한 번이에요.'),o:s=>[...new Set(P(s.who).hand)].filter(c=>c!=='spell'||S.day>1||!S.ok).map(c=>[c,CARD[c][0]]),do:(s,v)=>{S.qs[s.who].unshift({k:'to',who:s.who,c:v})},bot:s=>P(s.who).evil&&K.card.o(s).some(x=>x[0]==='spell')?'spell':any(K.card.o(s))[0]},
+card:{q:_('어떤 카드를 보낼까요?'),lock:s=>P(s.who).hand.includes('spell')&&sealed()?S.day<3?_('주문카드 (셋째 날부터)'):_('주문카드 (내일부터)'):'',note:s=>!P(s.who).hand.includes('spell')?'':sealed()?S.day<3?_('방어진에 막혀서 아직 주문카드를 보낼 수 없어요. 셋째 날 방어진을 다시 그릴 때 깨지면 보낼 수 있어요.'):_('방어진이 또 완성돼서 오늘은 주문카드를 보낼 수 없어요. 내일부터 보낼 수 있어요.'):_('지금 주문카드를 보낼 수 있어요!'),o:s=>[...new Set(P(s.who).hand)].filter(c=>c!=='spell'||!sealed()).map(c=>[c,CARD[c][0]]),do:(s,v)=>{S.qs[s.who].unshift({k:'to',who:s.who,c:v})},bot:s=>P(s.who).evil&&K.card.o(s).some(x=>x[0]==='spell')?'spell':any(K.card.o(s))[0]},
 to:{q:s=>_('{0}, 누구에게 보낼까요?',CARD[s.c][0]),note:s=>CARD[s.c][1]+_(' 받는 사람은 누가 보냈는지 몰라요.'),o:pl(),do:(s,v)=>{const h=P(s.who).hand;h.splice(h.indexOf(s.c),1);S.out.push({c:s.c,to:v,from:s.who})},bot:s=>s.c==='spell'?foe(s):P(s.who).evil?(s.c==='gag'||!nice(s).length?foe(s):any(nice(s))):trust(s,s.c==='gag'?1:-1)},
 pat:{},draw:{do:(s,v)=>{S.drawn[s.who]=v},bot:s=>{const p=S.pat[s.who];if(Math.random()>(P(s.who).evil?.6:.07))return p;let d;do d=gen();while(same(d,p));return d}},
 role:{},got:{},msg:{},pass:{},pub:{},misres:{},talk:{},tally:{},over:{}};
@@ -176,12 +180,12 @@ const T=(x,s)=>typeof x==='function'?x(s):x||'';
 /* 이 사람에게 보여도 되는 정보만 담는다. */
 function view(i,on=[]){const p=P(i),al=bad(p)?ids((x,j)=>x.alive&&bad(x)&&j!==i):[],tw=p.r==='twin'&&!p.inh?ids((x,j)=>x.r==='twin'&&!x.inh&&j!==i):[];
  const me={i,alive:p.alive,rk:p.r,role:ROLE[p.r][0],side:side(p),desc:ROLE[p.r][2],conv:p.conv,allies:al.map(N),twin:tw.map(N),evil:p.evil,hand:p.hand.map(c=>CARD[c][0]),gag:p.gag,pop:p.pop,news:p.news.slice(-6),
-  goal:p.r==='gamb'?(S.n<7?_('한 번 맞히고 끝까지 살아남으면, 이긴 편과 함께 이겨요.'):_('{0}번 맞히면 바로 혼자 이겨요.',goal(S.n)))+_(' 지금까지 {0}번 맞혔어요.',p.hits):''};
+  goal:p.r==='plague'?_('나를 포함해 {0}명 이하로 남을 때까지 살아 있으면 혼자 이겨요.',DOOM[S.n])+_(' 지금 {0}명 살아 있어요.',alive().length):p.r==='gamb'?(S.n<7?_('한 번 맞히고 끝까지 살아남으면, 이긴 편과 함께 이겨요.'):_('{0}번 맞히면 바로 혼자 이겨요.',goal(S.n)))+_(' 지금까지 {0}번 맞혔어요.',p.hits):''};
  const out={me,day:S.day,night:!S.q.length&&S.next==='dawn',players:S.P.map(x=>({name:N(S.P.indexOf(x)),alive:x.alive,bot:x.bot})),chat:canChat(i)};
  const s=S.q[0];if(s?.k!=='over'){out.left=Math.max(0,S.end-Date.now());out.total=limit()*1000}
  if(s){s.id??=++uid;const o={k:s.k,id:s.id},w=need(on);if(w)o.vote={have:w.v.filter(x=>S.ready.includes(x)).length,need:w.n,can:w.v.includes(i),mine:S.ready.includes(i)};
   if(s.k==='pub')Object.assign(o,{t:s.t,lines:s.lines});
-  if(s.k==='misres')Object.assign(o,{ok:S.ok,teams:S.teams.map((t,j)=>({names:[...t].sort((a,b)=>a-b).map(N),wrong:t.filter(wrong).length,g:S.slots[j].map(x=>({p:S.drawn[x],bad:wrong(x)}))}))});
+  if(s.k==='misres')Object.assign(o,{ok:S.ok,again:S.day>1,teams:S.teams.map((t,j)=>({names:[...t].sort((a,b)=>a-b).map(N),wrong:t.filter(wrong).length,g:S.slots[j].map(x=>({p:S.drawn[x],bad:wrong(x)}))}))});
   if(s.k==='talk')Object.assign(o,{gag:ids(x=>x.alive&&x.gag).map(N),accuse:S.P.some(x=>x.bot)&&p.alive&&!p.gag&&S.said[i]==null?alive().filter(j=>j!==i).map(j=>[j,N(j)]):null,last:S.day===1});
   if(s.k==='tally')Object.assign(o,{c:Object.entries(s.c).sort((a,b)=>b[1]-a[1]).map(([x,c])=>[N(x),c]),cand:S.cand==null?null:N(S.cand),bellOpen:bellOpen(),bell:p.alive&&p.r==='bell'&&!S.bell&&S.cand!=null&&!S.ring,rang:p.r==='bell'&&S.ring});
   if(s.k==='over')Object.assign(o,{w:s.w,mvp:s.mvp,hl:s.hl,rows:S.P.map((x,j)=>({name:N(j),alive:x.alive,rk:x.r,role:ROLE[x.r][0],side:side(x),conv:x.conv,inh:x.inh,win:s.win.includes(j)}))});
