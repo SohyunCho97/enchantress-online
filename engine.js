@@ -53,7 +53,8 @@ function mvp(win,solo){const f=i=>(S.pt[i]||0)+(win.includes(i)?6:0)+(P(i).alive
  return{name:N(i),rk:p.r,role:ROLE[p.r][0],side:side(p),t:i===solo?_('처형될 사람을 정확히 예측해서 혼자 이겼어요.'):S.why[i]?.t||(win.includes(i)&&p.alive?_('끝까지 살아남아 승리했어요.'):_('이긴 편에 힘을 보탰어요.'))}}
 /* 화면을 덮는 알림. k: sent 주문카드 받음, hexed 저주에 걸림, safe 막아줌, free 풀림 */
 function pop(p,k,n){p.pop={id:Math.random().toString(36).slice(2),k,n}}
-function release(){S.P.forEach(p=>{if(p.conv){p.conv=false;if(p.alive)pop(p,'free');p.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'))}p.spell=false})}
+/* 살아 있는 사람만 풀린다. 저주에 걸린 채 죽은 사람은 끝까지 악의 편이다. */
+function release(){S.P.forEach(p=>{if(p.conv&&p.alive){p.conv=false;pop(p,'free');p.news.push(_('주문이 풀렸어요. 원래 진영으로 돌아왔어요.'))}p.spell=false})}
 function kill(i){const d=P(i);d.alive=false;d.pop=null;d.hand=[];if(d.r==='ench')release();
  S.P.forEach(p=>{if(p.alive&&p.r==='heir'&&p.pick===i){mark(3,_('{0}님이 죽은 {1}님의 직업을 물려받았어요.',esc(p.name),N(i)),S.P.indexOf(p),2);p.r=d.r;p.evil=d.evil;p.inh=true;if(p.evil)p.conv=false;p.news.push(_('{0}의 직업을 물려받았어요. 새 직업은 {1}!',N(i),ROLE[p.r][0]));if(p.evil)S.P.forEach(x=>{if(x!==p&&x.alive&&x.evil)x.news.push(_('{0}도 이제 악이에요.',esc(p.name)))})}})}
 function over(w,solo){S.next='';S.turns=[];const win=ids((p,i)=>solo!=null?i===solo:side(p)===w||(p.r==='gamb'&&!p.conv&&S.n<7&&p.alive&&p.hits>0)||(p.r==='heir'&&!p.conv&&p.alive));
@@ -127,7 +128,7 @@ dummy:{q:_('지금 누가 가장 수상한가요?'),note:_('게임에는 영향�
 ans:{q:s=>ASK[s.c],note:_('묘지기가 당신에게 물었어요. 거짓말해도 돼요.'),wide:1,o:()=>ANS.map((x,i)=>[i,x]),do:(s,v)=>{const q=S.qs[s.by];if(q[0]?.k==='wait')q.shift();tell(s.by,reply(s,v))},bot:s=>s.c===0?(R(6)?1:0):R(3)},
 vote:{q:_('누구를 처형할까요?'),o:s=>[...pl()(s),[-1,_('기권')]],do:(s,v)=>{S.votes[s.who]=v},bot:s=>{const p=P(s.who);if(Math.random()<.08)return -1;return max(pl(x=>!(bad(p)&&bad(x)))(s).map(x=>x[0]),j=>(bad(p)?0:p.susp[j])+S.heat[j]*.6+Math.random()*.4)??-1}},
 reward:{q:_('돋보기를 누구에게 줄까요?'),note:_('가장 많은 표를 받은 한 명이 오늘 밤 돋보기를 써요.'),o:pl(),do:(s,v)=>{S.rew[s.who]=v},bot:s=>trust(s,-1)},
-card:{q:_('어떤 카드를 보낼까요?'),note:s=>P(s.who).hand.includes('spell')&&S.day===1&&S.ok?_('방어진이 완성돼서 주문카드는 내일부터 보낼 수 있어요.'):'',o:s=>[...new Set(P(s.who).hand)].filter(c=>c!=='spell'||S.day>1||!S.ok).map(c=>[c,CARD[c][0]]),do:(s,v)=>{S.qs[s.who].unshift({k:'to',who:s.who,c:v})},bot:s=>P(s.who).evil&&K.card.o(s).some(x=>x[0]==='spell')?'spell':any(K.card.o(s))[0]},
+card:{q:_('어떤 카드를 보낼까요?'),lock:s=>P(s.who).hand.includes('spell')&&S.day===1&&S.ok?_('주문카드 (내일부터)'):'',note:s=>!P(s.who).hand.includes('spell')?'':S.day===1&&S.ok?_('첫날 방어진이 완성돼서 오늘은 주문카드를 보낼 수 없어요. 내일부터 보낼 수 있어요.'):_('지금 주문카드를 보낼 수 있어요! 게임당 한 번이에요.'),o:s=>[...new Set(P(s.who).hand)].filter(c=>c!=='spell'||S.day>1||!S.ok).map(c=>[c,CARD[c][0]]),do:(s,v)=>{S.qs[s.who].unshift({k:'to',who:s.who,c:v})},bot:s=>P(s.who).evil&&K.card.o(s).some(x=>x[0]==='spell')?'spell':any(K.card.o(s))[0]},
 to:{q:s=>_('{0}, 누구에게 보낼까요?',CARD[s.c][0]),note:s=>CARD[s.c][1]+_(' 받는 사람은 누가 보냈는지 몰라요.'),o:pl(),do:(s,v)=>{const h=P(s.who).hand;h.splice(h.indexOf(s.c),1);S.out.push({c:s.c,to:v,from:s.who})},bot:s=>s.c==='spell'?foe(s):P(s.who).evil?(s.c==='gag'||!nice(s).length?foe(s):any(nice(s))):trust(s,s.c==='gag'?1:-1)},
 pat:{},draw:{do:(s,v)=>{S.drawn[s.who]=v},bot:s=>{const p=S.pat[s.who];if(Math.random()>(P(s.who).evil?.6:.07))return p;let d;do d=gen();while(same(d,p));return d}},
 role:{},got:{},msg:{},pass:{},pub:{},misres:{},talk:{},tally:{},over:{}};
@@ -187,7 +188,7 @@ function view(i,on=[]){const p=P(i),al=bad(p)?ids((x,j)=>x.alive&&bad(x)&&j!==i)
   out.pub=o}
  else{const q=S.qs[i][0];if(q){q.id??=++uid;const o={k:q.k,id:q.id};
    if(q.k==='msg')o.text=q.text;if(q.k==='got')o.cards=p.got.map(c=>CARD[c]);if(q.k==='pat')o.p=S.pat[i];
-   if(K[q.k].o)Object.assign(o,{q:T(K[q.k].q,q),note:T(K[q.k].note,q),wide:!!K[q.k].wide,o:K[q.k].o(q)});out.step=o}
+   if(K[q.k].o)Object.assign(o,{q:T(K[q.k].q,q),note:T(K[q.k].note,q),lock:T(K[q.k].lock,q),wide:!!K[q.k].wide,o:K[q.k].o(q)});out.step=o}
   out.wait=S.qs.filter(q=>q.length).length}
  return out}
 /* 컴퓨터가 직업이나 카드를 물어보는 말에 할 대답. 악은 거짓말한다. */
