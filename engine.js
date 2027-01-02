@@ -23,7 +23,7 @@ const ASK=[_('당신을 죽인 사람이 누군지 아나요?'),_('어제 처형
 const NEU={5:1,6:2,7:1,8:1,9:2,10:2};
 function pickSet(n){const c=n-1-NEU[n],one=['exo','grave','bell','post',...(n<8?[]:['mirror'])],tw=c>one.length||(c>=3&&Math.random()<(c<4?.3:.6));
  return['ench',...shuf(['gamb','heir']).slice(0,NEU[n]),...(tw?['twin','twin']:[]),...shuf(one).slice(0,c-(tw?2:0))]}
-const AB={5:[2,1,1,1],6:[3,1,1,1],7:[3,1,2,1],8:[4,1,2,1],9:[4,1,2,2],10:[4,1,3,2]};
+const AB={5:[1,1,2,1],6:[1,1,2,2],7:[2,1,2,2],8:[2,1,3,2],9:[2,1,3,3],10:[2,1,4,3]};
 const hand=n=>n<7?3:n<9?4:5,goal=n=>n<7?1:n<9?2:3;
 let S={n:total,h:names.length,names},uid=0;
 const N=i=>esc(S.P[i].name),P=i=>S.P[i],ids=f=>S.P.map((_,i)=>i).filter(i=>f(S.P[i],i)),alive=()=>ids(p=>p.alive);
